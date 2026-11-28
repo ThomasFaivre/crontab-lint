@@ -136,6 +136,8 @@ Titles follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/e
   the body tells what users must change. Making a rule obsolete or changing an
   exit status is a breaking change.
 - If a commit fits more than one type, split it.
+- The titles of the `feat`, `fix` and `perf` commits become the lines of
+  `CHANGELOG.md`, with git-cliff: write them for users.
 - The description is lowercase and imperative, with no dot at the end. Keep
   the whole title under 52 characters if possible, and rarely over 60. The
   description of a fix says what goes wrong, not how it is fixed.

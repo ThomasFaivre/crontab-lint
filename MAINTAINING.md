@@ -1,6 +1,6 @@
 # Maintaining
 
-Tasks of the repository owner: settings and dependency updates.
+Tasks of the repository owner: settings, dependency updates and releases.
 Working on the code is described in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Repository settings
@@ -52,3 +52,59 @@ uv lock --upgrade-package ruff    # ruff only
 ```
 
 Then run the checks as for a pull request: `uv run tox`.
+
+## Releases
+
+Pushing a version tag, such as `v0.2.0`, runs `.github/workflows/release.yml`,
+which checks that the tag matches the version in `pyproject.toml`, builds the
+package, checks that it installs, and publishes it on PyPI with trusted
+publishing. No token is stored: PyPI accepts the upload because it comes from
+that workflow file of this repository, running in the `pypi` environment.
+Trusted publishing needs two settings:
+
+- On GitHub, the `pypi` environment: in the repository Settings, click
+  Environments and create it. Its settings can require an approval from a
+  maintainer before each upload.
+- On PyPI, the trusted publisher of the project: on the "Your projects" page,
+  click Manage next to crontab-lint, then Publishing, and fill the GitHub form
+  with the owner and name of this repository, the workflow file name
+  `release.yml` and the environment name `pypi`. All the fields must match the
+  repository and the workflow, so update the publisher when one of them is
+  renamed.
+
+To make a release:
+
+1. Make sure that `main` is green: `uv run tox`.
+2. Bump the version in `pyproject.toml`, which `crontab-lint --version` reads.
+   `git-cliff --bumped-version` prints the version that the commits since the
+   last tag call for:
+
+   ```sh
+   uv run git-cliff --bumped-version
+   uv version --bump minor     # or major, or patch
+   ```
+
+3. Add the release to `CHANGELOG.md`, from the commits since the last tag.
+   `pymarkdown fix` removes the extra blank line that `--prepend` leaves before
+   the previous release:
+
+   ```sh
+   uv run git-cliff --unreleased --tag v0.2.0 --prepend CHANGELOG.md
+   uv run pymarkdown fix CHANGELOG.md
+   ```
+
+   Then edit the new section for users. Commit it with the version as
+   `chore(release): 0.2.0`, a title that git-cliff leaves out of the changelog.
+
+4. Tag the commit and push the tag:
+
+   ```sh
+   git tag -a v0.2.0 -m "crontab-lint 0.2.0"
+   git push origin v0.2.0
+   ```
+
+5. Wait for the release workflow, and approve it if the environment requires
+   it.
+
+6. Create the release on GitHub from the tag, with the section of
+   `CHANGELOG.md` as its notes.

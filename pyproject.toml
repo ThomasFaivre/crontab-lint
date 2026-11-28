@@ -34,6 +34,7 @@ crontab-lint = "crontab_lint.cli:main"
 
 [dependency-groups]
 dev = [
+    "git-cliff>=2.14.2",
     "pymarkdownlnt>=0.9.42",
     "pyrefly>=1.5.0",
     "pytest>=8",
@@ -126,6 +127,56 @@ enabled = true
 line_length = 100
 code_blocks = false
 tables = false
+
+# CHANGELOG.md repeats the same group headings in each release.
+[tool.pymarkdown.plugins.md024]
+siblings_only = true
+
+# --- git-cliff --------------------------------------------------------------
+
+# CHANGELOG.md is written for users: it only lists the commits that change
+# what they see, grouped by type. The <!-- n --> comments order the groups.
+[tool.git-cliff.changelog]
+header = """
+# Changelog
+
+The changes of each release that users can see.
+<!-- git-cliff: end of header -->
+
+"""
+# --prepend replaces the header of CHANGELOG.md up to this line.
+header_marker = "<!-- git-cliff: end of header -->"
+body = """
+{% if version %}\
+    ## [{{ version | trim_start_matches(pat="v") }}] - {{ timestamp | date(format="%Y-%m-%d") }}
+{% else %}\
+    ## [Unreleased]
+{% endif %}\
+{% for entry in commits | commit_groups(groups=commit_parsers_groups) %}
+    ### {{ entry.group | striptags | trim | upper_first }}
+    {% for commit in entry.commits %}
+        - {% if commit.breaking %}**Breaking:** {% endif %}\
+            {% if commit.scope %}{{ commit.scope }}: {{ commit.message }}\
+            {% else %}{{ commit.message | upper_first }}{% endif %}\
+    {% endfor %}
+{% endfor %}
+"""
+trim = true
+
+[tool.git-cliff.git]
+conventional_commits = true
+# fixup!, amend! and squash! commits are not conventional: leave them out.
+filter_unconventional = true
+protect_breaking_commits = true
+commit_parsers = [
+    { message = "^chore\\(release\\)", skip = true },
+    { message = "^feat", group = "<!-- 0 -->Features" },
+    { message = "^fix", group = "<!-- 1 -->Bug fixes" },
+    { message = "^perf", group = "<!-- 2 -->Performance" },
+    { message = "^revert", group = "<!-- 3 -->Reverted changes" },
+    { message = ".*", skip = true },
+]
+tag_pattern = "v[0-9].*"
 
 # --- tox --------------------------------------------------------------------
 
