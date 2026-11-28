@@ -2,7 +2,8 @@
 
 The behaviors below were checked against the POSIX.1-2024 ``crontab`` spec
 and the source code of Debian's cron (Vixie cron with Debian patches), cronie
-and BusyBox ``miscutils/crond.c``.
+and BusyBox ``miscutils/crond.c``. The integration tests check them against the
+versions installed by ``tests/integration/<dialect>.Dockerfile``.
 """
 
 from collections.abc import Mapping

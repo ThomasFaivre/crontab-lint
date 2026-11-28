@@ -20,10 +20,11 @@ the names of the CI jobs with the + icon, and click Create.
 ## Dependency updates
 
 Dependabot opens a pull request each month for each new version of a locked dev
-tool (`uv.lock`) or of an action of the workflow (`ci`). Security updates come
-as soon as an advisory is published. For each pull request:
+tool (`uv.lock`), of an action of the workflow (`ci`) or of a base image of the
+integration tests (`tests/integration`). Security updates come as soon as an
+advisory is published. For each pull request:
 
-- Wait for the CI.
+- Wait for the CI, which also runs the integration tests against the real crons.
 - Dependabot cannot sign off its commits: amend them with `git commit --amend -s`
   before merging, or add the `Signed-off-by` line when squashing.
 
@@ -37,7 +38,8 @@ uv lock --upgrade                 # every package, the dependencies of the tools
 uv lock --upgrade-package ruff    # ruff only
 ```
 
-Then run the checks as for a pull request: `uv run tox`.
+Then run the checks as for a pull request: `uv run tox` and
+`uv run pytest -m docker`.
 
 ## Releases
 
@@ -60,7 +62,8 @@ Trusted publishing needs two settings:
 
 To make a release:
 
-1. Make sure that `main` is green: `uv run tox`.
+1. Make sure that `main` is green, including the integration tests:
+   `uv run tox` and `uv run pytest -m docker`.
 2. Bump the version in `pyproject.toml`, which `crontab-lint --version` reads.
    `git-cliff --bumped-version` prints the version that the commits since the
    last tag call for:

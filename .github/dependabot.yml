@@ -25,3 +25,11 @@ updates:
       prefix: "chore"
       include: "scope"
 
+  # The base images of the integration tests (<dialect>.Dockerfile).
+  - package-ecosystem: "docker"
+    directory: "/tests/integration"
+    schedule:
+      interval: "monthly"
+    commit-message:
+      prefix: "chore"
+      include: "scope"

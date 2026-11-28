@@ -9,6 +9,8 @@ uv run pytest --cov                                        # unit tests, failing
 uv run ruff check .                                        # lint
 uv run ruff format --check .                               # check the format
 uv run pyrefly check                                       # type check
+uv run shellcheck tests/integration/*.sh                   # check the shell scripts
+uv run shfmt -d tests/integration/*.sh                     # check the format of the shell scripts
 uv run pymarkdown scan .                                   # check the Markdown files
 uv run --group docs sphinx-build -W docs docs/_build/html  # build the documentation
 ```
@@ -38,7 +40,11 @@ pipx install --editable .
 1. Pick the class and the severity of the rule, as described in `RULES.md`,
    then the next free number in the table of its class. The deprecated and
    obsolete codes count as used.
-2. Write the rule in the subpackage of its class, in a module named after its
+2. Check the behavior of each dialect with the probe (see below), and record
+   it as a case in `tests/integration/test_docker.py`. The severity may differ
+   between dialects: cronie rejects a job without a command (E501), while
+   Vixie cron runs an empty command (W503).
+3. Write the rule in the subpackage of its class, in a module named after its
    code, such as `rules/schedule/w301.py`. The module registers the rule with
    its code and its summary, which is also the docstring of the module, in a
    variable named after the code, such as `W301`. Then it adds the functions
@@ -52,10 +58,10 @@ pipx install --editable .
    the rule modules.
    If the rule depends on the cron implementation, add a flag to `Dialect`
    rather than testing the dialect name.
-3. Add it to the table of its class in `RULES.md`, in the order of `RULES`:
+4. Add it to the table of its class in `RULES.md`, in the order of `RULES`:
    errors, warnings, notes and then style rules (`tests/test_rules.py`
    checks).
-4. Add unit tests with both matching and non-matching input, checking the
+5. Add unit tests with both matching and non-matching input, checking the
    column, for each dialect whose behavior differs.
 
 ## Retiring a rule
@@ -135,17 +141,42 @@ The unit tests in `tests/` check the linter against the `Dialect` flags of
 each cron implementation. They run in less than a second and need nothing
 but Python.
 
+They cannot tell whether a flag matches what the real cron does. This is the
+job of the integration tests and of the probe below, which run the real cron
+of each dialect in Docker. The images are built from
+`tests/integration/<dialect>.Dockerfile`: the base image of each one gives the
+version of cron, and Dependabot keeps it up to date. They also include
+[libfaketime](https://github.com/wolfcw/libfaketime) to run the daemons at a
+chosen date.
+
 The unit tests must cover all the code and all its branches: below 100%,
 `pytest --cov` fails. A branch no input can reach, such as the default case of
 a `match` covering every member of an enum, ends with `assert_never()`:
 coverage ignores it, and pyrefly reports it if a member is not handled.
 
+## Integration tests
+
+```sh
+uv run pytest -m docker
+```
+
+They are deselected by default because they need Docker and take about 20
+seconds, plus the time to build the images the first time. They check two
+things:
+
+- The `crontab` command of Debian's cron and cronie rejects exactly the lines
+  on which the linter reports an error. BusyBox is not checked this way, as
+  its `crontab` command copies the file without checking it.
+- Each daemon, started under faketime on six dates, runs the jobs of a table
+  of schedules on the expected dates. The linter must report W301 for the
+  same schedules and dialects as the table.
+
 ## Continuous integration
 
 GitHub Actions runs the checks on each push to `main` and on each pull
-request, as defined in `.github/workflows/ci.yml`: ruff, pyrefly and
-pymarkdown, the build of the documentation, and the unit tests on each
-supported Python version.
+request, as defined in `.github/workflows/ci.yml`: ruff, pyrefly,
+shellcheck, shfmt and pymarkdown, the build of the documentation, the unit
+tests on each supported Python version, and the integration tests.
 
 ## Documentation
 
@@ -166,9 +197,9 @@ lock: installing crontab-lint only reads the version ranges of
 `pyproject.toml`.
 
 Dependabot, configured in `.github/dependabot.yml`, opens a pull request each
-month for each new version of a locked package or of an action of the
-workflow. Security updates do not wait: they open a pull request as soon as an
-advisory affects a locked version.
+month for each new version of a locked package, of an action of the workflow
+or of a base image of the integration tests. Security updates do not wait: they
+open a pull request as soon as an advisory affects a locked version.
 
 To update the lock by hand:
 
@@ -176,6 +207,45 @@ To update the lock by hand:
 uv tree --outdated             # show the locked packages with newer versions
 uv lock --upgrade-package ruff # upgrade one of them
 ```
+
+## Checking a cron behavior with the probe
+
+Before adding a rule or a `Dialect` flag, check what the real cron does.
+Reading the source code tells why, but it is easy to misread, and the probe
+gives the answer in a few seconds:
+
+```sh
+printf '0 8 */2 * 1 echo ran >> /tmp/out\n' |
+    tests/integration/probe.sh busybox 2026-06-02 08:00
+```
+
+The probe runs on the host and needs Docker: it runs the cron of the dialect
+in a container, with the script `probe-container.sh`. It installs the crontab
+read on its standard input with the `crontab` command of the dialect, then
+starts the daemon 10 seconds before the given date and time (in UTC). Once
+the jobs of that minute have started, it prints:
+
+- whether `crontab` installed or rejected the file, with its error message;
+- the files the jobs wrote in `/tmp`, with a carriage return shown as `\r`;
+- the mail cron sent, as received by a fake `sendmail`;
+- the daemon log, for example a `CMD` line for each job cron ran.
+
+With `-v`, the daemon also logs how it parses the crontab. This is long, but
+it shows how cron reads each field.
+
+Some limits to keep in mind:
+
+- The probe only shows the jobs of one minute. To check that a job does not
+  run at all, run the probe at each minute it could match.
+- Jobs should write their result in `/tmp`, as the probe only lists the files
+  there.
+- BusyBox did not call the fake `sendmail` in our tests, so the mail section
+  stays empty for it.
+- The probe computes the start time with GNU `date`.
+
+Once the behavior is known, record it as a case in
+`tests/integration/test_docker.py`, so that the knowledge is not lost and a
+new version of cron that changes it is noticed.
 
 ## Commits
 
