@@ -1,0 +1,7 @@
+3:14: W207: MAILFROM cannot contain '/': cronie refuses it when sending mail, so it uses the default sender
+4:14: W208: RANDOM_DELAY must be a number of minutes from 0 to 1440, not '2h'
+5:1: E305: minute random range '30~10' is reversed
+6:5: E307: a random range cannot have a step
+7:9: W306: day-of-week range 'sat-mon' is reversed: cronie accepts it, but it matches nothing
+8:13: E501: missing command
+9:11: E502: command starts with '*': likely an extra time field

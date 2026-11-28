@@ -1,0 +1,15 @@
+# crontab-lint: dialect=vixie
+# Edit this file with `crontab -e`.
+SHELL=/bin/bash
+PATH=/usr/local/bin:/usr/bin:/bin
+MAILTO=admin@example.com
+
+# Backups at 02:30 every night.
+30 2 * * * /usr/local/bin/backup --incremental
+# Full backup on the first day of each quarter.
+0 3 1 jan,apr,jul,oct * /usr/local/bin/backup --full
+
+*/10 9-18 * * mon-fri /usr/local/bin/poll-queue >/dev/null 2>&1
+0 0 * * 0 find /tmp -mtime +7 -delete
+@reboot /usr/local/bin/start-agent
+0 4 * * * tar czf /backups/home-$(date +\%F).tgz /home

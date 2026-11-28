@@ -1,0 +1,16 @@
+# crontab-lint: dialect=vixie
+SHELL=/bin/bash
+
+0 0 * * * /usr/bin/cleanup
+60 * * * * /usr/bin/too-late
+0 25 * * * /usr/bin/too-late-too
+*/0 * * * * /usr/bin/never
+0 0 31 2 * /usr/bin/february
+0 0 1 * mon /usr/bin/first-or-monday
+0 0 * * * date +%F > /tmp/today
+@every5m /usr/bin/nope
+0 0 * *
+*/1 * * * * /usr/bin/every-minute
+0 0 * * */7 /usr/bin/sunday
+export FOO=bar
+MAILTO=admin@example.com

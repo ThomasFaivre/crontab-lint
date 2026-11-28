@@ -1,0 +1,12 @@
+5:1: E304: minute value 60 out of range 0-59
+6:3: E304: hour value 25 out of range 0-23
+7:3: E307: step must be greater than 0
+8:5: W302: the job never runs: day 31 does not exist in month 2
+9:5: W301: day-of-month and day-of-week are both restricted: the job runs when either matches, not both
+10:17: W501: unescaped '%' in command: cron turns it into a newline and sends the rest to stdin (write '\%' for a literal percent)
+11:1: E302: unknown special schedule '@every5m'
+12:8: E301: expected 5 time fields, found 4
+13:3: S301: useless step: '*/1' is the same as '*'
+14:11: S302: '*/7' only matches Sunday (0 and 7): write '0'
+15:1: E101: expected a job or an environment assignment (NAME=value)
+16:1: W202: MAILTO is only set after the first job (line 4): jobs above this line do not use it

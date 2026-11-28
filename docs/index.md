@@ -4,6 +4,7 @@
 ```{toctree}
 :hidden:
 
+RULES
 DEVELOPMENT
 MAINTAINING
 api

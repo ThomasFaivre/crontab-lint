@@ -1,0 +1,8 @@
+# crontab-lint: dialect=posix
+MAILTO=admin@example.com
+*/5 * * * * /usr/bin/every-five-minutes
+0 0 * * mon /usr/bin/monday
+0 0 * * 7 /usr/bin/sunday
+@daily /usr/bin/daily
+0 0 * * * date +%F > /tmp/today
+0 0 * * * /usr/bin/no-newline

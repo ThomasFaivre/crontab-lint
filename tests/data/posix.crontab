@@ -1,0 +1,8 @@
+# crontab-lint: dialect=posix
+# Portable crontab: numbers, lists and ranges only, no variables.
+
+30 2 * * * /usr/local/bin/backup --incremental
+0 3 1 1,4,7,10 * /usr/local/bin/backup --full
+0,15,30,45 9-18 * * 1-5 /usr/local/bin/poll-queue >/dev/null 2>&1
+0 0 * * 0 find /tmp -mtime +7 -delete
+0 4 * * * tar czf /backups/home-$(date +\%F).tgz /home

@@ -1,0 +1,12 @@
+# crontab-lint: dialect=busybox
+MAILTO = admin@example.com
+HOME=/root
+SHELL="/bin/sh"
+PATH=/usr/local/bin:/usr/bin:/bin
+0 0 * * 7 /usr/bin/sunday
+0 0 */2 * * /usr/bin/even-days
+0 0 * * * echo "issue #42"
+# Disabled job: \
+0 1 * * * /usr/bin/lost
+@daily /usr/bin/daily
+0 22-2 * * * /usr/bin/night-shift

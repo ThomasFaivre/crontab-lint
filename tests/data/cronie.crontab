@@ -1,0 +1,13 @@
+# crontab-lint: dialect=cronie
+MAILTO=admin@example.com
+CRON_TZ=Europe/Paris
+# Spread the jobs of all the hosts over 30 minutes.
+RANDOM_DELAY=30
+
+# At a random minute of each hour, to not overload the server.
+~ * * * * /usr/local/bin/sync
+# Every Friday to Sunday: cronie reads fri-sun as 5-7.
+0 20 * * fri-sun /usr/local/bin/weekend-report
+# Only mail when the job fails.
+0 3 * * * -n /usr/local/bin/backup
+@reboot /usr/local/bin/start-agent

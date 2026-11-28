@@ -109,6 +109,8 @@ docstring-code-format = true
 
 [tool.pyrefly]
 project-includes = ["src", "tests"]
+# pytest puts tests/ in sys.path, so that the tests import helpers.py.
+search-path = ["src", "tests"]
 python-version = "3.11.0"
 preset = "strict"
 
@@ -230,3 +232,6 @@ branch = true
 show_missing = true
 skip_covered = true
 fail_under = 100
+# The default case of a match covering every member of an enum: pyrefly
+# checks that it is never reached.
+exclude_also = ["assert_never\\("]

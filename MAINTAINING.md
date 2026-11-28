@@ -70,6 +70,11 @@ To make a release:
    uv version --bump minor     # or major, or patch
    ```
 
+   The rules deprecated or made obsolete since the last tag name the release
+   that their pull request expected, in `deprecated_in` and `obsolete_in` of
+   their module in `src/crontab_lint/rules/` and in the tables of `RULES.md`.
+   Fix them if the version is another one.
+
 3. Add the release to `CHANGELOG.md`, from the commits since the last tag.
    `pymarkdown fix` removes the extra blank line that `--prepend` leaves before
    the previous release:
@@ -79,8 +84,10 @@ To make a release:
    uv run pymarkdown fix CHANGELOG.md
    ```
 
-   Then edit the new section for users. Commit it with the version as
-   `chore(release): 0.2.0`, a title that git-cliff leaves out of the changelog.
+   Then edit the new section for users: name the new rules with their codes,
+   the rules whose severity changed, the deprecated or obsolete rules and the
+   new options. Commit it with the version as `chore(release): 0.2.0`, a title
+   that git-cliff leaves out of the changelog.
 
 4. Tag the commit and push the tag:
 
