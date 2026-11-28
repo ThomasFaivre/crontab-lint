@@ -331,3 +331,13 @@ it is a long-lived secret to keep and rotate. [...]
 
 Signed-off-by: Jane Doe <jane@example.org>
 ```
+
+## Contributions made with AI tools
+
+Changes written with the help of an AI tool are welcome, as long as a human
+reviewed them. As in the [Linux kernel](https://docs.kernel.org/process/coding-assistants.html),
+only a human can sign off: an AI tool never adds a `Signed-off-by` line. The
+person who signs off has read and understood every line, checked that the
+change can be published under the license of the project, and takes
+responsibility for it. `AGENTS.md` gives the instructions for AI coding
+agents.
