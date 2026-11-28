@@ -1,0 +1,27 @@
+# Version updates, once a month, with Conventional Commits titles such as
+# "chore(deps-dev): bump ruff". Security updates ignore this schedule: they
+# are enabled in the repository settings, and open a pull request as soon as
+# an advisory affects a locked version.
+version: 2
+updates:
+  # The dev tools locked in uv.lock: the package has no runtime dependency.
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    # The version ranges in pyproject.toml have no upper bound: only update
+    # the lock, rather than raising the minimum versions too.
+    versioning-strategy: "lockfile-only"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+
+  # The actions used by .github/workflows.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+

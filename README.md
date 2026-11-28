@@ -2,6 +2,7 @@
 
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](https://github.com/ThomasFaivre/crontab-lint/blob/main/pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/ThomasFaivre/crontab-lint/blob/main/LICENSE)
+[![CI](https://github.com/ThomasFaivre/crontab-lint/actions/workflows/ci.yml/badge.svg)](https://github.com/ThomasFaivre/crontab-lint/actions/workflows/ci.yml)
 
 A linter for crontab files, aware of the differences between POSIX, Vixie cron
 (Debian), cronie (RHEL) and BusyBox.

@@ -63,6 +63,13 @@ ruff, pyrefly and the tests check most of the style. On top of that:
 The tests must cover all the code and all its branches: below 100%,
 `pytest --cov` fails.
 
+## Continuous integration
+
+GitHub Actions runs the checks on each push to `main` and on each pull
+request, as defined in `.github/workflows/ci.yml`: ruff, pyrefly and
+pymarkdown, the build of the documentation, and the unit tests on each
+supported Python version.
+
 ## Documentation
 
 The documentation is built with [Sphinx](https://www.sphinx-doc.org) from
@@ -84,6 +91,11 @@ them, so nothing changes until the lock is updated. Only the dev tools are
 locked, as the package has no runtime dependency, and the users never see the
 lock: installing crontab-lint only reads the version ranges of
 `pyproject.toml`.
+
+Dependabot, configured in `.github/dependabot.yml`, opens a pull request each
+month for each new version of a locked package or of an action of the
+workflow. Security updates do not wait: they open a pull request as soon as an
+advisory affects a locked version.
 
 To update the lock by hand:
 
