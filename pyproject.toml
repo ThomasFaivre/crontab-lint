@@ -32,6 +32,150 @@ Changelog = "https://github.com/ThomasFaivre/crontab-lint/blob/main/CHANGELOG.md
 [project.scripts]
 crontab-lint = "crontab_lint.cli:main"
 
+[dependency-groups]
+dev = [
+    "pymarkdownlnt>=0.9.42",
+    "pyrefly>=1.5.0",
+    "pytest>=8",
+    "pytest-cov>=6",
+    "ruff>=0.12",
+    "tox>=4.22",
+    "tox-uv>=1.13",
+]
+docs = [
+    "furo>=2025.12.19",
+    "myst-parser>=5.2.0",
+    "sphinx>=9.0.4",
+]
+
 [build-system]
 requires = ["uv_build>=0.8,<1"]
 build-backend = "uv_build"
+
+# --- ruff -------------------------------------------------------------------
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # isort
+    "N",        # pep8-naming
+    "UP",       # pyupgrade
+    "B",        # flake8-bugbear
+    "C4",       # flake8-comprehensions
+    "ARG",      # flake8-unused-arguments
+    "SIM",      # flake8-simplify
+    "RUF",      # ruff-specific
+    "PT",       # flake8-pytest-style
+    "PTH",      # flake8-use-pathlib
+    "RET",      # flake8-return
+    "PL",       # pylint
+    "TRY",      # tryceratops
+    "D",        # pydocstyle
+    # pydoclint: the Returns, Yields and Raises sections match the code.
+    "DOC102", "DOC201", "DOC202", "DOC402", "DOC403", "DOC501", "DOC502",
+]
+ignore = [
+    "TRY003",   # long exception messages
+]
+# The pydoclint rules are in preview: enable only the preview rules selected
+# by their full code, so that the other rules keep their stable behavior.
+preview = true
+explicit-preview-rules = true
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.pydoclint]
+ignore-one-line-docstrings = true
+
+[tool.ruff.lint.isort]
+known-first-party = ["crontab_lint"]
+force-single-line = false
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "PLR0913"]
+
+[tool.ruff.format]
+docstring-code-format = true
+
+# --- pyrefly ----------------------------------------------------------------
+
+[tool.pyrefly]
+project-includes = ["src", "tests"]
+python-version = "3.11.0"
+preset = "strict"
+
+# --- pymarkdown -------------------------------------------------------------
+
+# GitHub renders tables, an extension of CommonMark.
+[tool.pymarkdown.extensions.markdown-tables]
+enabled = true
+
+# Lines are wrapped at 100 columns, as the code. Table rows and the sample
+# output in code blocks cannot be wrapped.
+[tool.pymarkdown.plugins.md013]
+line_length = 100
+code_blocks = false
+tables = false
+
+# --- tox --------------------------------------------------------------------
+
+[tool.tox]
+requires = ["tox>=4.22", "tox-uv>=1.13"]
+env_list = ["lint", "type", "docs", "3.11", "3.12", "3.13"]
+
+[tool.tox.env_run_base]
+description = "run tests under {base_python}"
+runner = "uv-venv-lock-runner"
+dependency_groups = ["dev"]
+# Parallel runs (tox -p) must not share files: the coverage data, which one
+# run would combine with the data of another, and the pytest temporary root,
+# whose cleanup removes the directories of the other runs.
+set_env = { COVERAGE_FILE = "{env_tmp_dir}/.coverage" }
+commands = [[
+    "pytest",
+    "--cov",
+    "--basetemp={env:TMPDIR:/tmp}/crontab-lint-{env_name}",
+    { replace = "posargs", extend = true },
+]]
+
+[tool.tox.env.lint]
+description = "check the code with ruff and the docs with pymarkdown"
+skip_install = true
+commands = [
+    ["ruff", "format", "--check", "."],
+    ["ruff", "check", "."],
+    ["pymarkdown", "scan", "."],
+]
+
+[tool.tox.env.type]
+description = "type check with pyrefly"
+commands = [["pyrefly", "check"]]
+
+[tool.tox.env.docs]
+description = "build the documentation with Sphinx"
+dependency_groups = ["docs"]
+commands = [["sphinx-build", "-W", "--keep-going", "-b", "html", "docs", "docs/_build/html"]]
+
+# --- pytest -----------------------------------------------------------------
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+# Remove tmp_path directories at the end of the session (-o to keep them).
+tmp_path_retention_policy = "none"
+
+[tool.coverage.run]
+source = ["crontab_lint"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 100
