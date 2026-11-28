@@ -40,6 +40,8 @@ dev = [
     "pytest>=8",
     "pytest-cov>=6",
     "ruff>=0.12",
+    "shellcheck-py>=0.11.0.1",
+    "shfmt-py>=4.3.0",
     "tox>=4.22",
     "tox-uv>=1.13",
 ]
@@ -202,11 +204,13 @@ commands = [[
 ]]
 
 [tool.tox.env.lint]
-description = "check the code with ruff and the docs with pymarkdown"
+description = "check the code, the scripts and the docs: ruff, shellcheck, shfmt, pymarkdown"
 skip_install = true
 commands = [
     ["ruff", "format", "--check", "."],
     ["ruff", "check", "."],
+    ["shellcheck", "tests/integration/probe.sh", "tests/integration/probe-container.sh"],
+    ["shfmt", "-d", "tests/integration/probe.sh", "tests/integration/probe-container.sh"],
     ["pymarkdown", "scan", "."],
 ]
 
@@ -224,7 +228,9 @@ commands = [["sphinx-build", "-W", "--keep-going", "-b", "html", "docs", "docs/_
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = ["-ra", "--strict-markers", "--strict-config"]
+# The docker tests are slow: run them with -m docker.
+addopts = ["-ra", "--strict-markers", "--strict-config", "-m", "not docker"]
+markers = ["docker: integration tests running the real cron implementations"]
 # Remove tmp_path directories at the end of the session (-o to keep them).
 tmp_path_retention_policy = "none"
 

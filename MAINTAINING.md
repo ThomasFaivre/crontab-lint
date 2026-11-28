@@ -21,7 +21,7 @@ and check:
   does not let the author of a pull request approve it.
 - "Require status checks to pass before merging", then add the checks of
   `.github/workflows/ci.yml` with "Add checks": `lint`, `test (3.11)`,
-  `test (3.12)` and `test (3.13)`. GitHub names a check after
+  `test (3.12)`, `test (3.13)` and `integration`. GitHub names a check after
   its job, with the matrix value in parentheses, and the form only offers the
   checks that have already run, so the CI must have run once. Update this list
   when a job or a Python version changes. The release checks run only on a
@@ -34,10 +34,11 @@ default, and leave the bypass list empty: a bypass lets its members push to
 ## Dependency updates
 
 Dependabot opens a pull request each month for each new version of a locked dev
-tool (`uv.lock`) or of an action of the workflow (`ci`). Security updates come
-as soon as an advisory is published. For each pull request:
+tool (`uv.lock`), of an action of the workflow (`ci`) or of a base image of the
+integration tests (`tests/integration`). Security updates come as soon as an
+advisory is published. For each pull request:
 
-- Wait for the CI.
+- Wait for the CI, which also runs the integration tests against the real crons.
 - Dependabot cannot sign off its commits: amend them with `git commit --amend -s`
   before merging, or add the `Signed-off-by` line when squashing.
 
@@ -51,7 +52,8 @@ uv lock --upgrade                 # every package, the dependencies of the tools
 uv lock --upgrade-package ruff    # ruff only
 ```
 
-Then run the checks as for a pull request: `uv run tox`.
+Then run the checks as for a pull request: `uv run tox` and
+`uv run pytest -m docker`.
 
 ## Releases
 
@@ -74,7 +76,8 @@ Trusted publishing needs two settings:
 
 To make a release:
 
-1. Make sure that `main` is green: `uv run tox`.
+1. Make sure that `main` is green, including the integration tests:
+   `uv run tox` and `uv run pytest -m docker`.
 2. Bump the version in `pyproject.toml`, which `crontab-lint --version` reads.
    `git-cliff --bumped-version` prints the version that the commits since the
    last tag call for:
