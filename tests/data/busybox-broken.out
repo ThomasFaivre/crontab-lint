@@ -1,0 +1,11 @@
+2:1: W206: busybox does not allow spaces around '=': the assignment is ignored
+3:1: W204: HOME is ignored by busybox, which only reads MAILTO, PATH, SHELL
+4:7: W205: busybox keeps the quotes: SHELL is set to '"/bin/sh"'
+5:1: N201: busybox ignores PATH when built with FEATURE_CROND_CALL_SENDMAIL (enabled by default): check your build
+6:1: W201: MAILTO is not set: busybox does not mail job output
+6:9: E304: day-of-week value 7 out of range 0-6
+7:5: W304: busybox counts day-of-month steps from day 0: '*/2' matches days 2, 4, 6, ...
+8:23: W502: busybox cuts the line at the first '#', even inside a word or quotes: the rest is ignored
+9:17: W103: busybox joins the next line to a comment ending with a backslash: line 10 is ignored
+11:1: N301: @daily needs busybox built with FEATURE_CROND_SPECIAL_TIMES (enabled by default): check your build
+12:3: W303: hour range '22-2' wraps around: 22-23,0-2

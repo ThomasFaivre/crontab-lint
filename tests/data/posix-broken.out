@@ -1,0 +1,7 @@
+2:1: E201: environment assignments are not supported by posix
+3:2: E306: steps ('/') are not supported by posix
+4:9: E306: day-of-week names ('mon') are not supported by posix
+5:9: E304: day-of-week value 7 out of range 0-6
+6:1: E302: @daily is not supported by posix
+7:17: W501: unescaped '%' in command: cron turns it into a newline and sends the rest to stdin (write '\%' for a literal percent)
+8:30: E102: missing newline at end of file

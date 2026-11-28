@@ -1,0 +1,17 @@
+#:schema ./crontab-lint.schema.json
+# crontab-lint configuration, with the default values. Copy it as
+# crontab-lint.toml in a project, or as ~/.config/crontab-lint.toml.
+
+# Cron implementation: posix, vixie, cronie or busybox.
+dialect = "posix"
+
+# Lint system crontabs (/etc/crontab, /etc/cron.d/*), whose entries have a
+# user field.
+system = false
+
+# Print more information, such as the configuration file used.
+verbose = false
+
+# Rule codes or prefixes to disable, then to enable, e.g. ["W201", "S"].
+disable = []
+enable = []

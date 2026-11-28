@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/ThomasFaivre/crontab-lint/main/config/crontab-lint.schema.json",
+  "title": "crontab-lint configuration",
+  "description": "Settings of crontab-lint: crontab-lint.toml, .crontab-lint.toml, the [tool.crontab-lint] table of pyproject.toml, or $XDG_CONFIG_HOME/crontab-lint.toml.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "dialect": {
+      "description": "Cron implementation the crontabs are checked against, unless --dialect or a dialect= directive sets one.",
+      "enum": ["posix", "vixie", "cronie", "busybox"],
+      "default": "posix"
+    },
+    "system": {
+      "description": "Lint system crontabs (/etc/crontab, /etc/cron.d/*), whose entries have a user field.",
+      "type": "boolean",
+      "default": false
+    },
+    "verbose": {
+      "description": "Print more information, such as the configuration file used.",
+      "type": "boolean",
+      "default": false
+    },
+    "disable": {
+      "description": "Rule codes or prefixes to disable, e.g. W201 or W2.",
+      "type": "array",
+      "items": { "$ref": "#/definitions/selector" },
+      "default": []
+    },
+    "enable": {
+      "description": "Rule codes or prefixes to enable, applied after disable.",
+      "type": "array",
+      "items": { "$ref": "#/definitions/selector" },
+      "default": []
+    }
+  },
+  "definitions": {
+    "selector": {
+      "description": "A rule code (E101) or a prefix of rule codes (E, E1, E10): the letter gives the severity, the first digit the class.",
+      "type": "string",
+      "pattern": "^[EWNS][0-9]{0,3}$"
+    }
+  }
+}

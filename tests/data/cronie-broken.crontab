@@ -1,0 +1,9 @@
+# crontab-lint: dialect=cronie
+MAILTO=$USER@example.com
+MAILFROM=cron/daemon@example.com
+RANDOM_DELAY=2h
+30~10 * * * * /usr/bin/reversed-random
+0~30/5 * * * * /usr/bin/random-with-step
+0 0 * * sat-mon /usr/bin/reversed
+0 0 * * * -n
+0 0 * * * * /usr/bin/extra-field

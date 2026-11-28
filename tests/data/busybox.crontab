@@ -1,0 +1,12 @@
+# crontab-lint: dialect=busybox
+# BusyBox only reads MAILTO, SHELL and PATH, unquoted and without spaces.
+MAILTO=admin@example.com
+SHELL=/bin/sh
+
+# Trailing backslashes join lines.
+0 3 * * * /usr/local/bin/backup \
+  --full --compress
+*/10 9-18 * * mon-fri /usr/local/bin/poll-queue # the shell ignores this too
+# % is passed as is to the shell.
+0 4 * * * tar czf /backups/home-$(date +%F).tgz /home
+0 0 * * sun /usr/local/bin/weekly

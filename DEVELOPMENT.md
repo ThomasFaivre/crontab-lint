@@ -33,15 +33,82 @@ Or with pipx:
 pipx install --editable .
 ```
 
+## Adding a rule
+
+1. Pick the class and the severity of the rule, as described in `RULES.md`,
+   then the next free number in the table of its class. The deprecated and
+   obsolete codes count as used.
+2. Write the rule in the subpackage of its class, in a module named after its
+   code, such as `rules/schedule/w301.py`. The module registers the rule with
+   its code and its summary, which is also the docstring of the module, in a
+   variable named after the code, such as `W301`. Then it adds the functions
+   that find it with `@W301.reads(NodeType)` (`tests/test_rules.py`
+   checks). Most rules are a `Check`, whose functions read the parsed
+   crontab, its entries or its time fields. A problem that prevents reading
+   something is a `ParseRule` instead, whose functions read the nodes that a
+   parser builds before reading them, such as `ValueSyntax` in `fields.py` or
+   `Selector` in `directives.py`: subclasses of `ParseNode`, as the nodes of
+   the parsed crontab are subclasses of `CheckNode`. No other module imports
+   the rule modules.
+   If the rule depends on the cron implementation, add a flag to `Dialect`
+   rather than testing the dialect name.
+3. Add it to the table of its class in `RULES.md`, in the order of `RULES`:
+   errors, warnings, notes and then style rules (`tests/test_rules.py`
+   checks).
+4. Add unit tests with both matching and non-matching input, checking the
+   column, for each dialect whose behavior differs.
+
+## Retiring a rule
+
+Rule codes are stable: a code is never removed, renumbered or reused, as users
+name codes in their crontabs, configuration files and scripts. When a rule must
+go, for example because its severity was wrong, it goes through two stages:
+
+1. **Deprecated**, in a minor or major release: in the rule module, set
+   `status=Status.DEPRECATED`, `replaced_by` to the code of the new rule if
+   one will report the same problems, `deprecated_in` to the version of the
+   next release, and `obsolete_in` to the major release planned to make it
+   obsolete, if any. The rule is still reported, and its messages tell what
+   will replace it and these releases. Move it to the deprecated rules table
+   of `RULES.md`.
+2. **Obsolete**, only in a major release, or a minor one before 1.0, as naming
+   the code then fails: set `status=Status.OBSOLETE` and `obsolete_in` to the
+   version of the next release, and stop reporting the code. The module only
+   registers a plain `Rule` then (`tests/test_rules.py` checks that no other
+   source file names the code). Move it to the obsolete rules table of
+   `RULES.md`.
+
+Both tables have the same columns: the code, the replacement (`none` if
+there is none), the release that deprecated it (`unknown` if not known), the
+release that makes it obsolete (`not planned` if not planned yet) and the
+summary.
+
+The version of the next release is a guess until the release: if the release
+gets another version, the pull request that makes it fixes these versions.
+
+A selector naming a deprecated rule gets a warning, and also applies to the
+replacement. A selector naming an obsolete rule is an error that names the
+replacement. `RULES.md` describes both for users.
+
+## Configuration schema
+
+`config/crontab-lint.schema.json` describes the configuration file, and
+`tests/test_schema.py` checks it against the code. Its URL serves the schema
+of `main`, while the configuration files written for any older release point
+to it too: keep it backward compatible, so never remove or rename a key nor
+narrow the values it accepts. A key that is no longer used stays in the schema.
+
 ## Coding style
 
 ruff, pyrefly and the tests check most of the style. On top of that:
 
 - The minimum supported Python is 3.11, so use the modern syntax (`X | None`,
   `collections.abc`).
-- Annotate all the code, as pyrefly runs with its strict preset. Avoid `Any`
-  and `# type: ignore` unless there is no other way, and explain why in a
-  comment.
+- Annotate all the code, as pyrefly runs with its strict preset. Never use
+  `object` as a type: give the real one, or a base class of the types, as
+  `CheckNode` and `ParseNode` for the nodes that the rules read
+  (`tests/test_typing.py` checks). Avoid `Any` and `# type: ignore` unless
+  there is no other way, and explain why in a comment.
 - Public functions and classes have a Google-style docstring. A function's
   docstring is either one line, or a summary followed by every section that
   applies: `Args:` for all the parameters, `Returns:` and `Raises:`. ruff
@@ -50,7 +117,11 @@ ruff, pyrefly and the tests check most of the style. On top of that:
 - The fields of a dataclass and the members of an enum are described by an
   attribute docstring, a string right after them, rather than by an
   `Attributes:` section or a comment: language servers show it on hover, and
-  Sphinx shows it in the API reference.
+  Sphinx shows it in the API reference. ruff does not check it, so
+  `tests/test_docstrings.py` does.
+- Only `dialects.py` names a dialect. Elsewhere, the code tests a flag of
+  `Dialect`, and the docstring of the flag tells which crons behave this way
+  and why (`tests/test_dialects.py` checks).
 - Prefer `pathlib` to `os.path`.
 - The runtime only uses the standard library, unless there is a strong reason
   for a dependency.
@@ -60,8 +131,14 @@ ruff, pyrefly and the tests check most of the style. On top of that:
 
 ## Tests
 
-The tests must cover all the code and all its branches: below 100%,
-`pytest --cov` fails.
+The unit tests in `tests/` check the linter against the `Dialect` flags of
+each cron implementation. They run in less than a second and need nothing
+but Python.
+
+The unit tests must cover all the code and all its branches: below 100%,
+`pytest --cov` fails. A branch no input can reach, such as the default case of
+a `match` covering every member of an enum, ends with `assert_never()`:
+coverage ignores it, and pyrefly reports it if a member is not handled.
 
 ## Continuous integration
 

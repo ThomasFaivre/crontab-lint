@@ -1,0 +1,9 @@
+# crontab-lint: dialect=cronie
+SHELL=/bin/bash
+PATH=/sbin:/bin:/usr/sbin:/usr/bin
+MAILTO=root
+
+# '-': don't log each run to syslog.
+-*/5 * * * * root /usr/lib/sa/sa1 1 1
+0 1~5 * * * root /usr/sbin/logrotate /etc/logrotate.conf
+@reboot apache /usr/local/bin/warm-cache
