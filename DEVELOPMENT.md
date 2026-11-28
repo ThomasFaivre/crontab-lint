@@ -3,8 +3,20 @@
 Requires [uv](https://docs.astral.sh/uv/).
 
 ```sh
-uv sync                     # create .venv
-uv run crontab-lint --help  # run the command of the clone
+uv sync                                                    # create .venv and install the dev tools
+uv run crontab-lint --help                                 # run the command of the clone
+uv run pytest --cov                                        # unit tests, failing below 100% coverage
+uv run ruff check .                                        # lint
+uv run ruff format --check .                               # check the format
+uv run pyrefly check                                       # type check
+uv run pymarkdown scan .                                   # check the Markdown files
+uv run --group docs sphinx-build -W docs docs/_build/html  # build the documentation
+```
+
+To run all the checks above, with the tests on Python 3.11 to 3.13:
+
+```sh
+uv run tox
 ```
 
 To try the command outside the project environment, install it from the
@@ -19,6 +31,65 @@ Or with pipx:
 
 ```sh
 pipx install --editable .
+```
+
+## Coding style
+
+ruff, pyrefly and the tests check most of the style. On top of that:
+
+- The minimum supported Python is 3.11, so use the modern syntax (`X | None`,
+  `collections.abc`).
+- Annotate all the code, as pyrefly runs with its strict preset. Avoid `Any`
+  and `# type: ignore` unless there is no other way, and explain why in a
+  comment.
+- Public functions and classes have a Google-style docstring. A function's
+  docstring is either one line, or a summary followed by every section that
+  applies: `Args:` for all the parameters, `Returns:` and `Raises:`. ruff
+  checks the `Returns:`, `Yields:` and `Raises:` sections, but not that
+  `Args:` is there.
+- The fields of a dataclass and the members of an enum are described by an
+  attribute docstring, a string right after them, rather than by an
+  `Attributes:` section or a comment: language servers show it on hover, and
+  Sphinx shows it in the API reference.
+- Prefer `pathlib` to `os.path`.
+- The runtime only uses the standard library, unless there is a strong reason
+  for a dependency.
+- Every behavior change comes with new or updated tests.
+- Don't silence a ruff rule globally for one spot: use a targeted
+  `# noqa: CODE`.
+
+## Tests
+
+The tests must cover all the code and all its branches: below 100%,
+`pytest --cov` fails.
+
+## Documentation
+
+The documentation is built with [Sphinx](https://www.sphinx-doc.org) from
+`docs/`. Its pages include the Markdown files of the repository with
+[MyST](https://myst-parser.readthedocs.io), so that they are written once, and
+the API reference comes from the docstrings. A new module goes in
+the list of `docs/api.md`. The README links to the other files with absolute
+URLs, as PyPI also shows it. Read the Docs builds the documentation as described
+in `.readthedocs.yaml`.
+
+The documentation needs Python 3.13 or later, like Sphinx 9.2: the `docs`
+dependency group is empty on older versions. `.python-version`, the CI, tox and
+Read the Docs all use 3.13.
+
+## Dependencies
+
+`uv.lock` pins the exact version of every package, and `uv sync` installs
+them, so nothing changes until the lock is updated. Only the dev tools are
+locked, as the package has no runtime dependency, and the users never see the
+lock: installing crontab-lint only reads the version ranges of
+`pyproject.toml`.
+
+To update the lock by hand:
+
+```sh
+uv tree --outdated             # show the locked packages with newer versions
+uv lock --upgrade-package ruff # upgrade one of them
 ```
 
 ## Commits
