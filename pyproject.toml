@@ -1,6 +1,6 @@
 [project]
 name = "crontab-lint"
-version = "0.0.0"
+version = "0.1.0"
 description = "A linter for crontab files"
 readme = "README.md"
 license = "MIT"
