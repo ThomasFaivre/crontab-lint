@@ -36,7 +36,7 @@ jobs:
       - run: uv build --no-sources
       - run: uv run --isolated --no-project --with dist/*.whl crontab-lint --version
       - run: uv run --isolated --no-project --with dist/*.tar.gz crontab-lint --version
-      - uses: actions/upload-artifact@v7.0.1
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: dist
           path: dist/
